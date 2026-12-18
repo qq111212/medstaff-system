@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex align-items-center mb-3">
   <h1 class="h3 mb-0">Пользователи</h1>
-  <a class="btn btn-primary ms-auto" href="/users/new"><i class="bi bi-person-plus"></i> Создать пользователя</a>
+  <a class="btn btn-primary ms-auto" href="/users/new">Создать пользователя</a>
 </div>
 <div class="table-responsive">
   <table class="table table-hover align-middle">
@@ -16,7 +16,7 @@
         <td>{{ 'Активен' if u.is_active else 'Заблокирован' }}</td>
         <td>{{ u.created_at | fdt }}</td>
         <td class="text-end text-nowrap">
-          <a class="btn btn-sm btn-outline-primary" href="/users/{{ u.id }}/edit"><i class="bi bi-pencil"></i></a>
+          <a class="btn btn-sm btn-outline-primary" href="/users/{{ u.id }}/edit">Изменить</a>
           {% if u.id != current_user.id %}{{ delete_button('/users/%d/delete' % u.id) }}{% endif %}
         </td>
       </tr>

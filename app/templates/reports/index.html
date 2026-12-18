@@ -7,7 +7,7 @@
     <div class="col-auto"><label class="form-label" for="date_to">по</label><input class="form-control" type="date" id="date_to" name="date_to" value="{{ report.date_to if report else query.date_to }}"></div>
     <div class="col-auto"><button class="btn btn-primary">Сформировать</button></div>
     {% if report %}<div class="col-auto text-body-secondary small pb-2">Длительность периода: {{ report.period_days }} дн.</div>{% endif %}
-    <div class="col-auto ms-auto"><button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Печать</button></div>
+    <div class="col-auto ms-auto"><button type="button" class="btn btn-outline-secondary" onclick="window.print()">Печать</button></div>
   </div>
 </form>
 {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}

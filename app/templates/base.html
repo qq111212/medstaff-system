@@ -23,7 +23,7 @@
 <div class="shell">
   <aside class="rail" aria-label="Основное меню">
     <a class="rail-brand" href="/">
-      <span class="mark" aria-hidden="true"></span>
+      <span class="brand-mark" aria-hidden="true"></span>
       <span>Учет<br>медперсонала</span>
     </a>
     <nav class="rail-nav">
@@ -39,7 +39,7 @@
       </div>
       <form method="post" action="/logout">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-        <button class="rail-exit" title="Выйти" aria-label="Выйти"><i class="bi bi-box-arrow-right"></i><span class="visually-hidden">Выйти</span></button>
+        <button class="rail-exit">Выйти</button>
       </form>
     </div>
   </aside>

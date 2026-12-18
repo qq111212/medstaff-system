@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex align-items-center mb-3">
   <h1 class="h3 mb-0">{{ title }}</h1>
-  {% if not mine %}<a class="btn btn-primary ms-auto" href="/shifts/new"><i class="bi bi-calendar-plus"></i> Назначить на смену</a>{% endif %}
+  {% if not mine %}<a class="btn btn-primary ms-auto" href="/shifts/new">Назначить на смену</a>{% endif %}
 </div>
 {% if mine and no_employee %}<div class="alert alert-warning">Учетная запись не привязана к карточке работника. Обратитесь к администратору.</div>{% endif %}
 {% if not mine %}
@@ -13,7 +13,7 @@
       {% for k, v in C.SHIFT_STATUS_NAMES.items() %}<option value="{{ k }}" {{ 'selected' if filters.status == k }}>{{ v }}</option>{% endfor %}</select></div>
     <div class="col-md-3"><select class="form-select" name="department_id"><option value="">Все отделения</option>{{ options(departments, filters.department_id) }}</select></div>
     <div class="col-md-3"><input class="form-control" type="date" name="date" value="{{ filters.date }}" title="Дата начала смены"></div>
-    <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-fill">Показать</button><a class="btn btn-outline-secondary" href="/shifts" title="Сбросить"><i class="bi bi-x-lg"></i></a></div>
+    <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-fill">Показать</button><a class="btn btn-outline-secondary" href="/shifts">Сбросить</a></div>
   </div>
 </form>
 {% endif %}
