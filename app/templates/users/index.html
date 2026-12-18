@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import delete_button with context %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h3 mb-0">Пользователи</h1>
+  <a class="btn btn-primary ms-auto" href="/users/new"><i class="bi bi-person-plus"></i> Создать пользователя</a>
+</div>
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Логин</th><th>ФИО</th><th>Роль</th><th>Карточка работника</th><th>Состояние</th><th>Создан</th><th class="text-end">Действия</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr class="{{ '' if u.is_active else 'text-body-secondary' }}">
+        <td>{{ u.login }}</td><td>{{ u.full_name }}</td><td>{{ C.ROLE_NAMES[u.role] }}</td>
+        <td>{% if u.employee_id %}<a href="/employees/{{ u.employee_id }}">{{ u.employee_name }}</a>{% else %}—{% endif %}</td>
+        <td>{{ 'Активен' if u.is_active else 'Заблокирован' }}</td>
+        <td>{{ u.created_at | fdt }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="/users/{{ u.id }}/edit"><i class="bi bi-pencil"></i></a>
+          {% if u.id != current_user.id %}{{ delete_button('/users/%d/delete' % u.id) }}{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

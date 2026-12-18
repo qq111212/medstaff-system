@@ -1,0 +1,35 @@
+{# Общие элементы шаблонов #}
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro form_errors(errors) %}
+{% if errors %}
+  <div class="alert alert-danger" role="alert">
+    {% if errors | length == 1 %}{{ errors[0].msg }}
+    {% else %}
+      <div class="fw-semibold mb-1">Исправьте ошибки:</div>
+      <ul class="mb-0">{% for e in errors %}<li>{{ e.msg }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+{% endif %}
+{% endmacro %}
+
+{% macro delete_button(action, label=None) %}
+<form method="post" action="{{ action }}" class="d-inline" onsubmit="return confirm('Удалить запись? Действие нельзя отменить.');">
+  {{ csrf() }}
+  <button class="btn btn-sm btn-outline-danger" title="Удалить"><i class="bi bi-trash"></i>{% if label %} {{ label }}{% endif %}</button>
+</form>
+{% endmacro %}
+
+{# Подсветка срока: красный — просрочен, желтый — истекает в ближайшие 30 дней #}
+{% macro date_cell(value, muted=False) %}
+{%- set t = today() -%}
+{%- if muted %}{% set cls = 'text-body-secondary' %}
+{%- elif value and value < t %}{% set cls = 'date-expired' %}
+{%- elif value and value <= add_days(t, C.EXPIRY_WARNING_DAYS) %}{% set cls = 'date-warning' %}
+{%- else %}{% set cls = '' %}{% endif -%}
+<span class="{{ cls }}">{{ value | fdate }}</span>
+{%- endmacro %}
+
+{% macro options(items, selected, value_key='id', label_key='name') %}
+{% for it in items %}<option value="{{ it[value_key] }}" {{ 'selected' if selected | string == it[value_key] | string }}>{{ it[label_key] }}</option>{% endfor %}
+{% endmacro %}
