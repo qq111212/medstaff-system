@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, form_errors, options with context %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+{{ form_errors(errors) }}
+<form class="card card-body" style="max-width: 900px" method="post" action="{{ '/trainings' if is_new else '/trainings/%s' % id }}" novalidate>
+  {{ csrf() }}
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="employee_id">Медработник *</label>
+      <select class="form-select" id="employee_id" name="employee_id"><option value="">Выберите работника</option>
+        {% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if values.employee_id | string == e.id | string }}>{{ e.full_name }} — {{ e.position }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label" for="type_id">Вид обучения *</label>
+      <select class="form-select" id="type_id" name="type_id"><option value="">Выберите вид</option>{{ options(types, values.type_id) }}</select></div>
+    <div class="col-md-4"><label class="form-label" for="course_date">Дата обучения *</label><input class="form-control" type="date" id="course_date" name="course_date" value="{{ values.course_date or '' }}"></div>
+    <div class="col-md-4"><label class="form-label" for="hours">Количество часов *</label><input class="form-control" id="hours" name="hours" inputmode="numeric" value="{{ values.hours or '' }}"></div>
+    {% set cost = values.cost %}{% if cost is number %}{% set cost = ('%g' % cost) %}{% endif %}
+    <div class="col-md-4"><label class="form-label" for="cost">Стоимость, ₸ *</label><input class="form-control" id="cost" name="cost" inputmode="decimal" value="{{ (cost | string).replace('.', ',') if cost is not none else '' }}" placeholder="0"></div>
+    <div class="col-md-8"><label class="form-label" for="provider">Организация</label><input class="form-control" id="provider" name="provider" value="{{ values.provider or '' }}" maxlength="150"></div>
+    <div class="col-md-4"><label class="form-label" for="next_due_date">Следующее обучение до</label><input class="form-control" type="date" id="next_due_date" name="next_due_date" value="{{ values.next_due_date or '' }}"></div>
+  </div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Сохранить</button><a class="btn btn-outline-secondary" href="/trainings">Отмена</a></div>
+</form>
+{% endblock %}
