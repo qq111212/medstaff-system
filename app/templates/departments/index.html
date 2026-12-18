@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import delete_button with context %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h3 mb-0">Отделения</h1>
+  <a class="btn btn-primary ms-auto" href="/departments/new"><i class="bi bi-plus-lg"></i> Добавить отделение</a>
+</div>
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Название</th><th>Заведующий</th><th>Телефон</th><th>Расположение</th><th class="text-end">Работников</th><th class="text-end">Действия</th></tr></thead>
+    <tbody>
+    {% for d in departments %}
+      <tr>
+        <td><a href="/employees?department_id={{ d.id }}">{{ d.name }}</a></td>
+        <td>{{ d.head_name or '—' }}</td><td>{{ d.phone or '—' }}</td><td>{{ d.location or '—' }}</td>
+        <td class="text-end">{{ d.staff_count }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="/departments/{{ d.id }}/edit" title="Изменить"><i class="bi bi-pencil"></i></a>
+          {% if current_user.role == 'admin' %}{{ delete_button('/departments/%d/delete' % d.id) }}{% endif %}
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="6" class="text-center text-body-secondary py-4">Отделений нет</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

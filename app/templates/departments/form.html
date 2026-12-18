@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, form_errors with context %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+{{ form_errors(errors) }}
+<form class="card card-body" style="max-width: 720px" method="post" action="{{ '/departments' if is_new else '/departments/%s' % id }}" novalidate>
+  {{ csrf() }}
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="name">Название *</label><input class="form-control" id="name" name="name" value="{{ values.name or '' }}" maxlength="100"></div>
+    <div class="col-md-6"><label class="form-label" for="head_name">Заведующий</label><input class="form-control" id="head_name" name="head_name" value="{{ values.head_name or '' }}" maxlength="150"></div>
+    <div class="col-md-6"><label class="form-label" for="phone">Телефон</label><input class="form-control" id="phone" name="phone" value="{{ values.phone or '' }}" maxlength="30"></div>
+    <div class="col-md-6"><label class="form-label" for="location">Расположение</label><input class="form-control" id="location" name="location" value="{{ values.location or '' }}" maxlength="150"></div>
+  </div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Сохранить</button><a class="btn btn-outline-secondary" href="/departments">Отмена</a></div>
+</form>
+{% endblock %}
