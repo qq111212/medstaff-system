@@ -16,7 +16,7 @@
 {% macro delete_button(action, label=None) %}
 <form method="post" action="{{ action }}" class="d-inline" onsubmit="return confirm('Удалить запись? Действие нельзя отменить.');">
   {{ csrf() }}
-  <button class="btn btn-sm btn-outline-danger" title="Удалить"><i class="bi bi-trash"></i>{% if label %} {{ label }}{% endif %}</button>
+  <button class="btn btn-sm btn-outline-danger">{{ label or "Удалить" }}</button>
 </form>
 {% endmacro %}
 

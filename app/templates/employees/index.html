@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex align-items-center mb-3">
   <h1 class="h3 mb-0">Медицинские работники</h1>
-  <a class="btn btn-primary ms-auto" href="/employees/new"><i class="bi bi-plus-lg"></i> Добавить работника</a>
+  <a class="btn btn-primary ms-auto" href="/employees/new">Добавить работника</a>
 </div>
 <form class="card card-body mb-3" method="get" action="/employees">
   <div class="row g-2">
@@ -12,7 +12,7 @@
     <div class="col-md-2"><select class="form-select" name="status_id"><option value="">Все статусы</option>{{ options(statuses, filters.status_id) }}</select></div>
     <div class="col-md-2 d-flex gap-2">
       <button class="btn btn-primary flex-fill">Найти</button>
-      <a class="btn btn-outline-secondary" href="/employees" title="Сбросить"><i class="bi bi-x-lg"></i></a>
+      <a class="btn btn-outline-secondary" href="/employees">Сбросить</a>
     </div>
   </div>
 </form>
@@ -32,8 +32,7 @@
         <td>{{ date_cell(e.certificate_expiry, dismissed) }}</td>
         <td>{{ date_cell(e.medical_exam_expiry, dismissed) }}</td>
         <td class="text-end text-nowrap">
-          <a class="btn btn-sm btn-outline-secondary" href="/employees/{{ e.id }}" title="Карточка"><i class="bi bi-eye"></i></a>
-          <a class="btn btn-sm btn-outline-primary" href="/employees/{{ e.id }}/edit" title="Изменить"><i class="bi bi-pencil"></i></a>
+          <a class="btn btn-sm btn-outline-primary" href="/employees/{{ e.id }}/edit">Изменить</a>
           {% if current_user.role == 'admin' %}{{ delete_button('/employees/%d/delete' % e.id) }}{% endif %}
         </td>
       </tr>

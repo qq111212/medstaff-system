@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex align-items-center mb-3">
   <h1 class="h3 mb-0">Отделения</h1>
-  <a class="btn btn-primary ms-auto" href="/departments/new"><i class="bi bi-plus-lg"></i> Добавить отделение</a>
+  <a class="btn btn-primary ms-auto" href="/departments/new">Добавить отделение</a>
 </div>
 <div class="table-responsive">
   <table class="table table-hover align-middle">
@@ -15,7 +15,7 @@
         <td>{{ d.head_name or '—' }}</td><td>{{ d.phone or '—' }}</td><td>{{ d.location or '—' }}</td>
         <td class="text-end">{{ d.staff_count }}</td>
         <td class="text-end text-nowrap">
-          <a class="btn btn-sm btn-outline-primary" href="/departments/{{ d.id }}/edit" title="Изменить"><i class="bi bi-pencil"></i></a>
+          <a class="btn btn-sm btn-outline-primary" href="/departments/{{ d.id }}/edit">Изменить</a>
           {% if current_user.role == 'admin' %}{{ delete_button('/departments/%d/delete' % d.id) }}{% endif %}
         </td>
       </tr>
