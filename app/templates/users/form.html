@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, form_errors with context %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+{{ form_errors(errors) }}
+<form class="card card-body" style="max-width: 760px" method="post" action="{{ '/users' if is_new else '/users/%s' % id }}" novalidate autocomplete="off">
+  {{ csrf() }}
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="login">Логин *</label>
+      <input class="form-control" id="login" name="login" value="{{ values.login or '' }}" {{ '' if is_new else 'disabled' }} maxlength="30"></div>
+    <div class="col-md-6"><label class="form-label" for="full_name">ФИО *</label><input class="form-control" id="full_name" name="full_name" value="{{ values.full_name or '' }}"></div>
+    <div class="col-md-6"><label class="form-label" for="role">Роль *</label>
+      <select class="form-select" id="role" name="role">
+        {% for k, v in C.ROLE_NAMES.items() %}<option value="{{ k }}" {{ 'selected' if values.role == k }}>{{ v }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6"><label class="form-label" for="password">{{ 'Пароль *' if is_new else 'Новый пароль' }}</label>
+      <input class="form-control" type="password" id="password" name="password" autocomplete="new-password">
+      <div class="form-text">{{ 'Не менее 8 символов' if is_new else 'Оставьте пустым, чтобы не менять' }}</div></div>
+    <div class="col-md-6"><label class="form-label" for="employee_id">Карточка работника (для роли «Медработник»)</label>
+      <select class="form-select" id="employee_id" name="employee_id">
+        <option value="">— не привязана —</option>
+        {% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if values.employee_id | string == e.id | string }}>{{ e.full_name }} ({{ e.personnel_number }})</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6 d-flex align-items-end">
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" {{ 'checked' if values.is_active | string == '1' }}>
+        <label class="form-check-label" for="is_active">Учетная запись активна (вход разрешен)</label>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Сохранить</button><a class="btn btn-outline-secondary" href="/users">Отмена</a></div>
+</form>
+{% endblock %}
