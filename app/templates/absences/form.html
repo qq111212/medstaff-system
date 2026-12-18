@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, form_errors with context %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+{{ form_errors(errors) }}
+<form class="card card-body" style="max-width: 900px" method="post" action="{{ '/absences' if is_new else '/absences/%s' % id }}" novalidate>
+  {{ csrf() }}
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="employee_id">Медработник *</label>
+      <select class="form-select" id="employee_id" name="employee_id"><option value="">Выберите работника</option>
+        {% for e in employees %}<option value="{{ e.id }}" {{ 'selected' if values.employee_id | string == e.id | string }}>{{ e.full_name }} — {{ e.department_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label" for="absence_type">Вид *</label>
+      <select class="form-select" id="absence_type" name="absence_type">
+        {% for k, v in C.ABSENCE_TYPES.items() %}<option value="{{ k }}" {{ 'selected' if values.absence_type == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label" for="date_from">С *</label><input class="form-control" type="date" id="date_from" name="date_from" value="{{ values.date_from or '' }}"></div>
+    <div class="col-md-3"><label class="form-label" for="date_to">По *</label><input class="form-control" type="date" id="date_to" name="date_to" value="{{ values.date_to or '' }}"></div>
+    <div class="col-md-6"><label class="form-label" for="document">Основание</label><input class="form-control" id="document" name="document" value="{{ values.document or '' }}" maxlength="150" placeholder="Номер приказа или листа нетрудоспособности"></div>
+  </div>
+  <div class="form-text mt-2">Если отсутствие приходится на сегодняшний день, работник автоматически получает статус «Отсутствует».</div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Сохранить</button><a class="btn btn-outline-secondary" href="/absences">Отмена</a></div>
+</form>
+{% endblock %}
