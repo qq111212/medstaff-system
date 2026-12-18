@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, date_cell with context %}
+{% block content %}
+<h1 class="h3 mb-3">Мой кабинет</h1>
+{% if not employee %}
+  <div class="alert alert-warning">Учетная запись не привязана к карточке работника. Обратитесь к администратору.</div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Мои данные</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5 fw-normal text-body-secondary">Табельный номер</dt><dd class="col-7">{{ employee.personnel_number }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Должность</dt><dd class="col-7">{{ employee.position }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Отделение</dt><dd class="col-7">{{ employee.department_name }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Сертификат до</dt><dd class="col-7">{{ date_cell(employee.certificate_expiry) }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Медосмотр до</dt><dd class="col-7">{{ date_cell(employee.medical_exam_expiry) }}</dd>
+          {% if employee.category_expiry %}<dt class="col-5 fw-normal text-body-secondary">Категория до</dt><dd class="col-7">{{ date_cell(employee.category_expiry) }}</dd>{% endif %}
+          <dt class="col-5 fw-normal text-body-secondary">Следующее обучение</dt>
+          <dd class="col-7 mb-0">
+            {% if last_training and last_training.next_due_date %}{% set left = days_between(today(), last_training.next_due_date) %}
+              {{ last_training.next_due_date | fdate }}
+              {% if left < 0 %}<span class="badge text-bg-danger">просрочено</span>{% elif left <= C.EXPIRY_WARNING_DAYS %}<span class="badge text-bg-warning">через {{ left }} дн.</span>{% endif %}
+            {% else %}—{% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Текущая смена</div>
+      <div class="card-body">
+        {% if open_shift %}
+          <div class="mb-2"><span class="badge text-bg-primary">Открыта</span> {{ C.SHIFT_TYPE_SHORT[open_shift.shift_type] }} смена · {{ open_shift.department_name }}</div>
+          <div class="text-body-secondary mb-3">Начало: {{ open_shift.start_time | fdt }}</div>
+          <form method="post" action="/shifts/{{ open_shift.id }}/close" class="row g-2 align-items-end" novalidate>
+            {{ csrf() }}
+            <div class="col-sm-7"><label class="form-label" for="end_time">Время окончания *</label>
+              <input class="form-control" type="datetime-local" id="end_time" name="end_time" value="{{ default_end }}" min="{{ to_input_dt(open_shift.start_time) }}"></div>
+            <div class="col-sm-5"><button class="btn btn-success w-100">Закрыть смену</button></div>
+          </form>
+        {% else %}
+          <p class="text-body-secondary mb-0">Открытой смены нет.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card"><div class="card-header d-flex">Последние смены<a class="ms-auto small" href="/shifts/my">Все смены</a></div>
+      <div class="table-responsive">
+      <table class="table mb-0 align-middle">
+        <thead class="table-light"><tr><th>Дата</th><th>Отделение</th><th>Вид</th><th class="text-end">Часы</th><th>Статус</th></tr></thead>
+        <tbody>
+        {% for s in shifts %}<tr><td>{{ s.start_time | fdate }}</td><td>{{ s.department_name }}</td><td>{{ C.SHIFT_TYPE_SHORT[s.shift_type] }}</td><td class="text-end">{{ s.hours | fhours }}</td><td><span class="badge {{ C.SHIFT_STATUS_BADGES[s.status] }}">{{ C.SHIFT_STATUS_NAMES[s.status] }}</span></td></tr>
+        {% else %}<tr><td colspan="5" class="text-body-secondary">Смен нет</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="card"><div class="card-header">Мои отсутствия</div>
+      <table class="table mb-0">
+        <thead class="table-light"><tr><th>Вид</th><th>Период</th><th class="text-end">Дней</th></tr></thead>
+        <tbody>
+        {% for a in absences %}<tr><td>{{ C.ABSENCE_TYPES[a.absence_type] }}</td><td>{{ a.date_from | fdate }} – {{ a.date_to | fdate }}</td><td class="text-end">{{ a.days }}</td></tr>
+        {% else %}<tr><td colspan="3" class="text-body-secondary">Записей нет</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
