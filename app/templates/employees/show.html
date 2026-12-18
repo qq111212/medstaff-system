@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import delete_button, date_cell with context %}
+{% block content %}
+{% set e = employee %}{% set muted = e.status_id == C.EmployeeStatus.DISMISSED %}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ e.full_name }}</h1>
+  <span class="badge {{ C.EMPLOYEE_STATUS_BADGES[e.status_id] }}">{{ e.status_name }}</span>
+  <div class="ms-auto d-flex gap-2">
+    {% if e.status_id == C.EmployeeStatus.ACTIVE %}<a class="btn btn-outline-primary" href="/shifts/new?employee_id={{ e.id }}"><i class="bi bi-calendar-plus"></i> Назначить на смену</a>{% endif %}
+    <a class="btn btn-primary" href="/employees/{{ e.id }}/edit"><i class="bi bi-pencil"></i> Изменить</a>
+    {% if current_user.role == 'admin' %}{{ delete_button('/employees/%d/delete' % e.id, 'Удалить') }}{% endif %}
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Основные сведения</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5 fw-normal text-body-secondary">Табельный номер</dt><dd class="col-7">{{ e.personnel_number }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">ИИН</dt><dd class="col-7">{{ e.iin }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Должность</dt><dd class="col-7">{{ e.position }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Отделение</dt><dd class="col-7">{{ e.department_name }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Телефон</dt><dd class="col-7">{{ e.phone or '—' }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Дата приема</dt><dd class="col-7">{{ e.hire_date | fdate }}</dd>
+          <dt class="col-5 fw-normal text-body-secondary">Учетная запись</dt><dd class="col-7 mb-0">{{ e.user_login or 'не привязана' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Сроки документов</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6 fw-normal text-body-secondary">Сертификат специалиста</dt><dd class="col-6">{{ date_cell(e.certificate_expiry, muted) }}</dd>
+          <dt class="col-6 fw-normal text-body-secondary">Медицинский осмотр</dt><dd class="col-6">{{ date_cell(e.medical_exam_expiry, muted) }}</dd>
+          <dt class="col-6 fw-normal text-body-secondary">Квалификационная категория</dt><dd class="col-6">{% if e.category_expiry %}{{ date_cell(e.category_expiry, muted) }}{% else %}нет{% endif %}</dd>
+          <dt class="col-6 fw-normal text-body-secondary">Следующее обучение</dt><dd class="col-6 mb-0">{% if trainings and trainings[0].next_due_date %}{{ date_cell(trainings[0].next_due_date, muted) }}{% else %}—{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-12">
+    <div class="card"><div class="card-header">Последние смены</div>
+      <div class="table-responsive">
+      <table class="table table-sm mb-0 align-middle">
+        <thead class="table-light"><tr><th>Начало</th><th>Отделение</th><th>Вид</th><th class="text-end">Часы</th><th>Статус</th></tr></thead>
+        <tbody>
+        {% for s in shifts %}
+          <tr><td>{{ s.start_time | fdt }}</td><td>{{ s.department_name }}</td><td>{{ C.SHIFT_TYPE_SHORT[s.shift_type] }}</td>
+            <td class="text-end">{{ s.hours | fhours }}</td><td><span class="badge {{ C.SHIFT_STATUS_BADGES[s.status] }}">{{ C.SHIFT_STATUS_NAMES[s.status] }}</span></td></tr>
+        {% else %}<tr><td colspan="5" class="text-body-secondary">Смен нет</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card h-100"><div class="card-header d-flex">Обучение<a class="ms-auto small" href="/trainings/new?employee_id={{ e.id }}">Добавить</a></div>
+      <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Дата</th><th>Вид</th><th class="text-end">Часы</th><th>Следующее</th></tr></thead>
+        <tbody>
+        {% for t in trainings %}<tr><td>{{ t.course_date | fdate }}</td><td>{{ t.type_name }}</td><td class="text-end">{{ t.hours }}</td><td>{{ t.next_due_date | fdate }}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-body-secondary">Записей нет</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card h-100"><div class="card-header d-flex">Отсутствия<a class="ms-auto small" href="/absences/new?employee_id={{ e.id }}">Добавить</a></div>
+      <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Вид</th><th>Период</th><th class="text-end">Дней</th><th>Основание</th></tr></thead>
+        <tbody>
+        {% for a in absences %}<tr><td>{{ C.ABSENCE_TYPES[a.absence_type] }}</td><td>{{ a.date_from | fdate }} – {{ a.date_to | fdate }}</td><td class="text-end">{{ a.days }}</td><td>{{ a.document or '—' }}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-body-secondary">Записей нет</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
