@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, delete_button, options with context %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ title }}</h1>
+  {% if not mine %}<a class="btn btn-primary ms-auto" href="/shifts/new"><i class="bi bi-calendar-plus"></i> Назначить на смену</a>{% endif %}
+</div>
+{% if mine and no_employee %}<div class="alert alert-warning">Учетная запись не привязана к карточке работника. Обратитесь к администратору.</div>{% endif %}
+{% if not mine %}
+<form class="card card-body mb-3" method="get" action="/shifts">
+  <div class="row g-2">
+    <div class="col-md-3"><select class="form-select" name="status"><option value="">Все статусы</option>
+      {% for k, v in C.SHIFT_STATUS_NAMES.items() %}<option value="{{ k }}" {{ 'selected' if filters.status == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><select class="form-select" name="department_id"><option value="">Все отделения</option>{{ options(departments, filters.department_id) }}</select></div>
+    <div class="col-md-3"><input class="form-control" type="date" name="date" value="{{ filters.date }}" title="Дата начала смены"></div>
+    <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-fill">Показать</button><a class="btn btn-outline-secondary" href="/shifts" title="Сбросить"><i class="bi bi-x-lg"></i></a></div>
+  </div>
+</form>
+{% endif %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>{% if not mine %}<th>Работник</th>{% endif %}<th>Отделение</th><th>Вид</th><th>Начало</th><th>Окончание</th><th class="text-end">Часы</th><th>Статус</th><th class="text-end">Действия</th></tr>
+    </thead>
+    <tbody>
+    {% for s in shifts %}
+      <tr>
+        {% if not mine %}<td><a href="/employees/{{ s.employee_id }}">{{ s.employee_name }}</a><div class="small text-body-secondary">{{ s.position }}</div></td>{% endif %}
+        <td>{{ s.department_name }}</td>
+        <td>{{ C.SHIFT_TYPE_SHORT[s.shift_type] }}</td>
+        <td>{{ s.start_time | fdt }}</td>
+        <td>{{ s.end_time | fdt }}</td>
+        <td class="text-end">{{ s.hours | fhours }}</td>
+        <td><span class="badge {{ C.SHIFT_STATUS_BADGES[s.status] }}">{{ C.SHIFT_STATUS_NAMES[s.status] }}</span></td>
+        <td class="text-end text-nowrap">
+          {% if s.status == 'open' %}
+            <a class="btn btn-sm btn-success" href="/shifts/{{ s.id }}/close">Закрыть</a>
+            {% if not mine %}
+            <form method="post" action="/shifts/{{ s.id }}/cancel" class="d-inline" onsubmit="return confirm('Отменить смену?');">
+              {{ csrf() }}<button class="btn btn-sm btn-outline-secondary">Отменить</button>
+            </form>
+            {% endif %}
+          {% elif current_user.role == 'admin' %}{{ delete_button('/shifts/%d/delete' % s.id) }}{% endif %}
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="8" class="text-center text-body-secondary py-4">Смен нет</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

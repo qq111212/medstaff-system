@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, form_errors, options with context %}
+{% block content %}
+<h1 class="h3 mb-3">Назначение на смену</h1>
+{{ form_errors(errors) }}
+<form class="card card-body" style="max-width: 900px" method="post" action="/shifts" novalidate>
+  {{ csrf() }}
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="employee_id">Медработник *</label>
+      <select class="form-select" id="employee_id" name="employee_id">
+        <option value="">Выберите работника</option>
+        {% for e in employees %}<option value="{{ e.id }}" data-dep="{{ e.department_id }}" {{ 'selected' if values.employee_id | string == e.id | string }}>{{ e.full_name }} — {{ e.position }}</option>{% endfor %}
+      </select>
+      <div class="form-text">Показаны только работники в статусе «Работает» с действующими документами</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="department_id">Отделение *</label>
+      <select class="form-select" id="department_id" name="department_id"><option value="">Выберите отделение</option>{{ options(departments, values.department_id) }}</select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="shift_type">Вид смены *</label>
+      <select class="form-select" id="shift_type" name="shift_type">
+        {% for k, v in C.SHIFT_TYPES.items() %}<option value="{{ k }}" {{ 'selected' if values.shift_type == k }}>{{ v }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Время начала</label>
+      <input class="form-control" value="{{ now | fdt }}" disabled>
+      <div class="form-text">Подставляется автоматически</div>
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="note">Примечание</label>
+      <textarea class="form-control" id="note" name="note" rows="2" maxlength="300">{{ values.note or '' }}</textarea>
+    </div>
+  </div>
+  <div class="alert alert-info mt-3 mb-0">Нельзя назначить работника, у которого просрочен сертификат специалиста или медосмотр, а также работника с незакрытой сменой.</div>
+  <div class="mt-3 d-flex gap-2"><button class="btn btn-primary">Назначить на смену</button><a class="btn btn-outline-secondary" href="/shifts">Отмена</a></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Отделение по умолчанию — отделение выбранного работника
+  document.getElementById('employee_id').addEventListener('change', function () {
+    var opt = this.options[this.selectedIndex];
+    var dep = document.getElementById('department_id');
+    if (opt && opt.dataset.dep && !dep.value) dep.value = opt.dataset.dep;
+  });
+</script>
+{% endblock %}

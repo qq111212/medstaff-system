@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, form_errors with context %}
+{% block content %}
+<h1 class="h3 mb-3">Закрытие смены</h1>
+{{ form_errors(errors) }}
+<div class="card" style="max-width: 640px">
+  <div class="card-body">
+    <dl class="row">
+      <dt class="col-4 fw-normal text-body-secondary">Работник</dt><dd class="col-8">{{ shift.employee_name }}</dd>
+      <dt class="col-4 fw-normal text-body-secondary">Отделение</dt><dd class="col-8">{{ shift.department_name }}</dd>
+      <dt class="col-4 fw-normal text-body-secondary">Вид смены</dt><dd class="col-8">{{ C.SHIFT_TYPES[shift.shift_type] }}</dd>
+      <dt class="col-4 fw-normal text-body-secondary">Начало</dt><dd class="col-8">{{ shift.start_time | fdt }}</dd>
+      <dt class="col-4 fw-normal text-body-secondary">Статус</dt><dd class="col-8"><span class="badge {{ C.SHIFT_STATUS_BADGES[shift.status] }}">{{ C.SHIFT_STATUS_NAMES[shift.status] }}</span></dd>
+    </dl>
+    {% if shift.status == 'open' %}
+    <form method="post" action="/shifts/{{ shift.id }}/close" novalidate>
+      {{ csrf() }}
+      <label class="form-label" for="end_time">Время окончания *</label>
+      <input class="form-control mb-1" type="datetime-local" id="end_time" name="end_time" value="{{ values.end_time or '' }}" min="{{ to_input_dt(shift.start_time) }}">
+      <div class="form-text mb-3">Отработанные часы рассчитываются автоматически</div>
+      <button class="btn btn-success">Закрыть смену</button>
+      <a class="btn btn-outline-secondary" href="{{ '/cabinet' if current_user.role == 'staff' else '/shifts' }}">Отмена</a>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
