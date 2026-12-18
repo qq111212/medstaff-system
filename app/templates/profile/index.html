@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, form_errors with context %}
+{% block content %}
+<h1 class="h3 mb-3">Профиль</h1>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header">Учетная запись</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-4 fw-normal text-body-secondary">Логин</dt><dd class="col-8">{{ current_user.login }}</dd>
+          <dt class="col-4 fw-normal text-body-secondary">ФИО</dt><dd class="col-8">{{ current_user.full_name }}</dd>
+          <dt class="col-4 fw-normal text-body-secondary">Роль</dt><dd class="col-8 mb-0">{{ current_user.role_name }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card"><div class="card-header">Смена пароля</div>
+      <div class="card-body">
+        {{ form_errors(errors) }}
+        <form method="post" action="/profile/password" novalidate>
+          {{ csrf() }}
+          <div class="mb-3"><label class="form-label" for="current_password">Текущий пароль</label><input class="form-control" type="password" id="current_password" name="current_password" autocomplete="current-password"></div>
+          <div class="mb-3"><label class="form-label" for="new_password">Новый пароль</label><input class="form-control" type="password" id="new_password" name="new_password" autocomplete="new-password"><div class="form-text">Не менее 8 символов</div></div>
+          <div class="mb-3"><label class="form-label" for="confirm_password">Повторите новый пароль</label><input class="form-control" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password"></div>
+          <button class="btn btn-primary">Изменить пароль</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

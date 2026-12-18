@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import delete_button, options with context %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ 'Мои отсутствия' if mine else 'Отпуска и больничные' }}</h1>
+  {% if not mine %}<a class="btn btn-primary ms-auto" href="/absences/new"><i class="bi bi-plus-lg"></i> Добавить отсутствие</a>{% endif %}
+</div>
+{% if mine and no_employee %}<div class="alert alert-warning">Учетная запись не привязана к карточке работника. Обратитесь к администратору.</div>{% endif %}
+{% if not mine %}
+<form class="card card-body mb-3" method="get" action="/absences">
+  <div class="row g-2">
+    <div class="col-md-3"><select class="form-select" name="employee_id"><option value="">Все работники</option>{{ options(employees, filters.employee_id, label_key='full_name') }}</select></div>
+    <div class="col-md-3"><select class="form-select" name="absence_type"><option value="">Все виды</option>
+      {% for k, v in C.ABSENCE_TYPES.items() %}<option value="{{ k }}" {{ 'selected' if filters.absence_type == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><input class="form-control" type="date" name="date_from" value="{{ filters.date_from }}" title="С"></div>
+    <div class="col-md-2"><input class="form-control" type="date" name="date_to" value="{{ filters.date_to }}" title="По"></div>
+    <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Найти</button><a class="btn btn-outline-secondary" href="/absences"><i class="bi bi-x-lg"></i></a></div>
+  </div>
+</form>
+{% endif %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light"><tr>{% if not mine %}<th>Работник</th><th>Отделение</th>{% endif %}<th>Вид</th><th>Период</th><th class="text-end">Дней</th><th>Основание</th>{% if not mine %}<th class="text-end">Действия</th>{% endif %}</tr></thead>
+    <tbody>
+    {% set t = today() %}
+    {% for a in absences %}{% set now = a.date_from <= t <= a.date_to %}
+      <tr class="{{ 'table-warning' if now }}">
+        {% if not mine %}<td><a href="/employees/{{ a.employee_id }}">{{ a.employee_name }}</a></td><td>{{ a.department_name }}</td>{% endif %}
+        <td>{{ C.ABSENCE_TYPES[a.absence_type] }}{% if now %} <span class="badge text-bg-warning">сейчас</span>{% endif %}</td>
+        <td>{{ a.date_from | fdate }} – {{ a.date_to | fdate }}</td>
+        <td class="text-end">{{ a.days }}</td>
+        <td>{{ a.document or '—' }}</td>
+        {% if not mine %}
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="/absences/{{ a.id }}/edit"><i class="bi bi-pencil"></i></a>
+          {% if current_user.role == 'admin' %}{{ delete_button('/absences/%d/delete' % a.id) }}{% endif %}
+        </td>
+        {% endif %}
+      </tr>
+    {% else %}<tr><td colspan="7" class="text-center text-body-secondary py-4">Записей нет</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

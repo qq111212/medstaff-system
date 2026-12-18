@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import delete_button, date_cell, options with context %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h1 class="h3 mb-0">Медицинские работники</h1>
+  <a class="btn btn-primary ms-auto" href="/employees/new"><i class="bi bi-plus-lg"></i> Добавить работника</a>
+</div>
+<form class="card card-body mb-3" method="get" action="/employees">
+  <div class="row g-2">
+    <div class="col-md-5"><input class="form-control" name="q" value="{{ filters.q }}" placeholder="ФИО, должность или табельный номер"></div>
+    <div class="col-md-3"><select class="form-select" name="department_id"><option value="">Все отделения</option>{{ options(departments, filters.department_id) }}</select></div>
+    <div class="col-md-2"><select class="form-select" name="status_id"><option value="">Все статусы</option>{{ options(statuses, filters.status_id) }}</select></div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-primary flex-fill">Найти</button>
+      <a class="btn btn-outline-secondary" href="/employees" title="Сбросить"><i class="bi bi-x-lg"></i></a>
+    </div>
+  </div>
+</form>
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr><th>Таб. №</th><th>ФИО</th><th>Должность</th><th>Отделение</th><th>Статус</th><th>Сертификат до</th><th>Медосмотр до</th><th class="text-end">Действия</th></tr>
+    </thead>
+    <tbody>
+    {% for e in employees %}{% set dismissed = e.status_id == C.EmployeeStatus.DISMISSED %}
+      <tr>
+        <td>{{ e.personnel_number }}</td>
+        <td><a href="/employees/{{ e.id }}">{{ e.full_name }}</a></td>
+        <td>{{ e.position }}</td>
+        <td>{{ e.department_name }}</td>
+        <td><span class="badge {{ C.EMPLOYEE_STATUS_BADGES[e.status_id] }}">{{ e.status_name }}</span></td>
+        <td>{{ date_cell(e.certificate_expiry, dismissed) }}</td>
+        <td>{{ date_cell(e.medical_exam_expiry, dismissed) }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="/employees/{{ e.id }}" title="Карточка"><i class="bi bi-eye"></i></a>
+          <a class="btn btn-sm btn-outline-primary" href="/employees/{{ e.id }}/edit" title="Изменить"><i class="bi bi-pencil"></i></a>
+          {% if current_user.role == 'admin' %}{{ delete_button('/employees/%d/delete' % e.id) }}{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-center text-body-secondary py-4">Ничего не найдено</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="text-body-secondary small">Найдено записей: {{ employees | length }}</div>
+{% endblock %}

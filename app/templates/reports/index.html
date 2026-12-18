@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h3 mb-3">Отчет по отделениям</h1>
+<form class="card card-body mb-3" method="get" action="/reports">
+  <div class="row g-2 align-items-end">
+    <div class="col-auto"><label class="form-label" for="date_from">Период с</label><input class="form-control" type="date" id="date_from" name="date_from" value="{{ report.date_from if report else query.date_from }}"></div>
+    <div class="col-auto"><label class="form-label" for="date_to">по</label><input class="form-control" type="date" id="date_to" name="date_to" value="{{ report.date_to if report else query.date_to }}"></div>
+    <div class="col-auto"><button class="btn btn-primary">Сформировать</button></div>
+    {% if report %}<div class="col-auto text-body-secondary small pb-2">Длительность периода: {{ report.period_days }} дн.</div>{% endif %}
+    <div class="col-auto ms-auto"><button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Печать</button></div>
+  </div>
+</form>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+{% if report %}
+{% macro rate(v) %}{{ 'нет данных' if v is none else (v | fhours) }}{% endmacro %}
+<div class="card">
+  <div class="card-header">Смены, отработанное время, отсутствия и обучение за период {{ report.date_from | fdate }} – {{ report.date_to | fdate }}</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Отделение</th><th class="text-end">Работников</th><th class="text-end">Смен</th><th class="text-end">Отработано, ч</th><th class="text-end">Дней отсутствия</th><th class="text-end">Коэф. отсутствия, %</th><th class="text-end">Обучение, ₸</th></tr>
+      </thead>
+      <tbody>
+      {% for r in report.rows %}
+        <tr><td>{{ r.name }}</td><td class="text-end">{{ r.staff_count }}</td><td class="text-end">{{ r.shifts_count }}</td>
+          <td class="text-end">{{ r.hours | fhours }}</td><td class="text-end">{{ r.absence_days }}</td>
+          <td class="text-end">{{ rate(r.rate) }}</td><td class="text-end">{{ r.training_cost | fmoney }}</td></tr>
+      {% endfor %}
+      {% set t = report.total %}
+        <tr class="fw-semibold table-light"><td>Итого</td><td class="text-end">{{ t.staff_count }}</td><td class="text-end">{{ t.shifts_count }}</td>
+          <td class="text-end">{{ t.hours | fhours }}</td><td class="text-end">{{ t.absence_days }}</td>
+          <td class="text-end">{{ rate(t.rate) }}</td><td class="text-end">{{ t.training_cost | fmoney }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="text-body-secondary small mt-2">Коэффициент отсутствия K = D / (N × P) × 100, где D — дни отсутствия в пределах периода, N — число работников отделения (без уволенных), P — длительность периода. Учитываются только закрытые смены.</p>
+{% endif %}
+{% endblock %}

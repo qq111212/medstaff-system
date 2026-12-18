@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} — Учет медперсонала</title>
+  <link rel="preload" href="/static/fonts/GolosText-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="{{ 'is-app' if current_user else 'is-guest' }}">
+{% set flashes = get_flashed_messages(with_categories=true) %}
+{% macro flash_block() %}
+{% if flashes %}{% set f = flashes[-1] %}
+  <div class="alert alert-{{ f[0] }} alert-dismissible fade show" role="alert">
+    {{ f[1] }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+  </div>
+{% endif %}
+{% endmacro %}
+{% if current_user %}
+<div class="shell">
+  <aside class="rail" aria-label="Основное меню">
+    <a class="rail-brand" href="/">
+      <span class="mark" aria-hidden="true"></span>
+      <span>Учет<br>медперсонала</span>
+    </a>
+    <nav class="rail-nav">
+      {% for item in menu %}
+        <a class="rail-link{{ ' is-active' if item.active }}" href="{{ item.href }}"{{ ' aria-current="page"' if item.active }}><i class="bi {{ item.icon }}" aria-hidden="true"></i>{{ item.title }}</a>
+      {% endfor %}
+    </nav>
+    <div class="rail-user">
+      <div class="avatar" aria-hidden="true">{{ current_user.full_name.split()[:2] | map('first') | join }}</div>
+      <div class="who">
+        <div class="who-name">{{ current_user.full_name }}</div>
+        <div class="who-role">{{ current_user.role_name }}</div>
+      </div>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button class="rail-exit" title="Выйти" aria-label="Выйти"><i class="bi bi-box-arrow-right"></i><span class="visually-hidden">Выйти</span></button>
+      </form>
+    </div>
+  </aside>
+  <main class="page">
+    {{ flash_block() }}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<main class="guest">
+  {{ flash_block() }}
+  {{ self.content() }}
+</main>
+{% endif %}
+<script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

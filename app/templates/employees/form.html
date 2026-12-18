@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import csrf, form_errors, options with context %}
+{% block content %}
+<h1 class="h3 mb-3">{{ title }}</h1>
+{{ form_errors(errors) }}
+<form class="card card-body" method="post" action="{{ '/employees' if is_new else '/employees/%s' % id }}" novalidate>
+  {{ csrf() }}
+  <div class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label" for="personnel_number">Табельный номер *</label>
+      <input class="form-control" id="personnel_number" name="personnel_number" value="{{ values.personnel_number or '' }}" maxlength="20" placeholder="Т-009">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="iin">ИИН *</label>
+      <input class="form-control" id="iin" name="iin" value="{{ values.iin or '' }}" maxlength="12" inputmode="numeric" placeholder="12 цифр">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="full_name">ФИО *</label>
+      <input class="form-control" id="full_name" name="full_name" value="{{ values.full_name or '' }}" maxlength="150">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="position">Должность *</label>
+      <input class="form-control" id="position" name="position" value="{{ values.position or '' }}" list="positions">
+      <datalist id="positions">
+        {% for p in ['Врач-терапевт', 'Врач-хирург', 'Врач-педиатр', 'Врач-кардиолог', 'Медицинская сестра', 'Фельдшер', 'Акушерка', 'Санитар'] %}<option value="{{ p }}">{% endfor %}
+      </datalist>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="department_id">Отделение *</label>
+      <select class="form-select" id="department_id" name="department_id"><option value="">Выберите отделение</option>{{ options(departments, values.department_id) }}</select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="phone">Телефон</label>
+      <input class="form-control" id="phone" name="phone" value="{{ values.phone or '' }}" maxlength="30">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="hire_date">Дата приема *</label>
+      <input class="form-control" type="date" id="hire_date" name="hire_date" value="{{ values.hire_date or '' }}" max="{{ today() }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="status_id">Статус *</label>
+      {% if not is_new and values.status_id | string == C.EmployeeStatus.ON_SHIFT | string %}
+        <input type="hidden" name="status_id" value="{{ C.EmployeeStatus.ON_SHIFT }}">
+        <input class="form-control" value="На смене" disabled>
+        <div class="form-text">Меняется при закрытии смены</div>
+      {% else %}
+        <select class="form-select" id="status_id" name="status_id">{{ options(statuses, values.status_id) }}</select>
+      {% endif %}
+    </div>
+    <div class="col-md-6"></div>
+    <div class="col-md-4">
+      <label class="form-label" for="certificate_expiry">Сертификат специалиста до *</label>
+      <input class="form-control" type="date" id="certificate_expiry" name="certificate_expiry" value="{{ values.certificate_expiry or '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="medical_exam_expiry">Медосмотр действителен до *</label>
+      <input class="form-control" type="date" id="medical_exam_expiry" name="medical_exam_expiry" value="{{ values.medical_exam_expiry or '' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="category_expiry">Квалификационная категория до</label>
+      <input class="form-control" type="date" id="category_expiry" name="category_expiry" value="{{ values.category_expiry or '' }}">
+      <div class="form-text">Оставьте пустым, если категории нет</div>
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary">Сохранить</button>
+    <a class="btn btn-outline-secondary" href="{{ '/employees' if is_new else '/employees/%s' % id }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}
