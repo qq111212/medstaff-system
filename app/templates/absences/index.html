@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex align-items-center mb-3">
   <h1 class="h3 mb-0">{{ 'Мои отсутствия' if mine else 'Отпуска и больничные' }}</h1>
-  {% if not mine %}<a class="btn btn-primary ms-auto" href="/absences/new"><i class="bi bi-plus-lg"></i> Добавить отсутствие</a>{% endif %}
+  {% if not mine %}<a class="btn btn-primary ms-auto" href="/absences/new">Добавить отсутствие</a>{% endif %}
 </div>
 {% if mine and no_employee %}<div class="alert alert-warning">Учетная запись не привязана к карточке работника. Обратитесь к администратору.</div>{% endif %}
 {% if not mine %}
@@ -14,7 +14,7 @@
       {% for k, v in C.ABSENCE_TYPES.items() %}<option value="{{ k }}" {{ 'selected' if filters.absence_type == k }}>{{ v }}</option>{% endfor %}</select></div>
     <div class="col-md-2"><input class="form-control" type="date" name="date_from" value="{{ filters.date_from }}" title="С"></div>
     <div class="col-md-2"><input class="form-control" type="date" name="date_to" value="{{ filters.date_to }}" title="По"></div>
-    <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Найти</button><a class="btn btn-outline-secondary" href="/absences"><i class="bi bi-x-lg"></i></a></div>
+    <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Найти</button><a class="btn btn-outline-secondary" href="/absences">Сбросить</a></div>
   </div>
 </form>
 {% endif %}
@@ -32,7 +32,7 @@
         <td>{{ a.document or '—' }}</td>
         {% if not mine %}
         <td class="text-end text-nowrap">
-          <a class="btn btn-sm btn-outline-primary" href="/absences/{{ a.id }}/edit"><i class="bi bi-pencil"></i></a>
+          <a class="btn btn-sm btn-outline-primary" href="/absences/{{ a.id }}/edit">Изменить</a>
           {% if current_user.role == 'admin' %}{{ delete_button('/absences/%d/delete' % a.id) }}{% endif %}
         </td>
         {% endif %}

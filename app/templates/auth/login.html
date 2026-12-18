@@ -3,12 +3,9 @@
 {% block content %}
 <div class="login">
   <section class="login-side" aria-hidden="false">
-    <div class="login-mark"><span class="mark"></span></div>
+    <div class="login-mark"><span class="brand-mark"></span></div>
     <h1 class="login-title">Учет медицинских работников</h1>
-    <p class="login-lead">Смены, допуски, обучение и отсутствия персонала — в одном месте.</p>
-    <svg class="login-pulse" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
-      <polyline points="0,48 150,48 175,48 190,20 205,70 222,6 240,62 252,48 600,48" />
-    </svg>
+    <p class="login-lead">Назначение и закрытие смен, сроки сертификатов и медосмотров, обучение, отпуска и больничные персонала.</p>
   </section>
   <section class="login-form">
     <div class="login-box">
@@ -18,13 +15,13 @@
         {{ csrf() }}
         <div class="mb-3">
           <label class="form-label" for="login">Логин</label>
-          <input class="form-control form-control-lg" id="login" name="login" value="{{ values.login or '' }}" autocomplete="username" autofocus>
+          <input class="form-control" id="login" name="login" value="{{ values.login or '' }}" autocomplete="username" autofocus>
         </div>
         <div class="mb-4">
           <label class="form-label" for="password">Пароль</label>
-          <input class="form-control form-control-lg" id="password" name="password" type="password" autocomplete="current-password">
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password">
         </div>
-        <button class="btn btn-primary btn-lg w-100">Войти</button>
+        <button class="btn btn-primary w-100">Войти</button>
       </form>
       <div class="login-demo">
         <div>Демо-доступ</div>

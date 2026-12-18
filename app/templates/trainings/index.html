@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex align-items-center mb-3">
   <h1 class="h3 mb-0">Повышение квалификации и обучение</h1>
-  <a class="btn btn-primary ms-auto" href="/trainings/new"><i class="bi bi-plus-lg"></i> Добавить запись</a>
+  <a class="btn btn-primary ms-auto" href="/trainings/new">Добавить запись</a>
 </div>
 <form class="card card-body mb-3" method="get" action="/trainings">
   <div class="row g-2">
@@ -11,7 +11,7 @@
     <div class="col-md-3"><select class="form-select" name="type_id"><option value="">Все виды</option>{{ options(types, filters.type_id) }}</select></div>
     <div class="col-md-2"><input class="form-control" type="date" name="date_from" value="{{ filters.date_from }}" title="С"></div>
     <div class="col-md-2"><input class="form-control" type="date" name="date_to" value="{{ filters.date_to }}" title="По"></div>
-    <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Найти</button><a class="btn btn-outline-secondary" href="/trainings"><i class="bi bi-x-lg"></i></a></div>
+    <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Найти</button><a class="btn btn-outline-secondary" href="/trainings">Сбросить</a></div>
   </div>
 </form>
 <div class="table-responsive">
@@ -26,7 +26,7 @@
         <td class="text-end">{{ t.hours }}</td><td class="text-end">{{ t.cost | fmoney }}</td>
         <td>{{ t.next_due_date | fdate }}</td>
         <td class="text-end text-nowrap">
-          <a class="btn btn-sm btn-outline-primary" href="/trainings/{{ t.id }}/edit"><i class="bi bi-pencil"></i></a>
+          <a class="btn btn-sm btn-outline-primary" href="/trainings/{{ t.id }}/edit">Изменить</a>
           {% if current_user.role == 'admin' %}{{ delete_button('/trainings/%d/delete' % t.id) }}{% endif %}
         </td>
       </tr>

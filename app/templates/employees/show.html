@@ -6,8 +6,8 @@
   <h1 class="h3 mb-0">{{ e.full_name }}</h1>
   <span class="badge {{ C.EMPLOYEE_STATUS_BADGES[e.status_id] }}">{{ e.status_name }}</span>
   <div class="ms-auto d-flex gap-2">
-    {% if e.status_id == C.EmployeeStatus.ACTIVE %}<a class="btn btn-outline-primary" href="/shifts/new?employee_id={{ e.id }}"><i class="bi bi-calendar-plus"></i> Назначить на смену</a>{% endif %}
-    <a class="btn btn-primary" href="/employees/{{ e.id }}/edit"><i class="bi bi-pencil"></i> Изменить</a>
+    {% if e.status_id == C.EmployeeStatus.ACTIVE %}<a class="btn btn-outline-primary" href="/shifts/new?employee_id={{ e.id }}">Назначить на смену</a>{% endif %}
+    <a class="btn btn-primary" href="/employees/{{ e.id }}/edit">Изменить</a>
     {% if current_user.role == 'admin' %}{{ delete_button('/employees/%d/delete' % e.id, 'Удалить') }}{% endif %}
   </div>
 </div>
